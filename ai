@@ -35,7 +35,8 @@ print(f"Test accuracy: {test_accuracy:.4f}")
 # Make predictions
 def predict_digit(image):
     prediction = model.predict(image)
-    return tf.argmax(prediction).numpy()
+    # Return a scalar int so callers can safely compare/store the value.
+    return int(tf.argmax(prediction, axis=1).numpy()[0])
 
 # Initialize context and preferences
 context = {}
@@ -51,7 +52,7 @@ while True:
         # Teach the chatbot
         user_digit = int(input("Enter a digit (0-9): "))
         user_image = test_images[user_digit].reshape(1, 28, 28)
-        user_label = to_categorical(user_digit, num_classes=10)
+        user_label = to_categorical([user_digit], num_classes=10)
         model.fit(user_image, user_label, epochs=1, verbose=0)
         print("Chatbot: Thanks for teaching me!")
     elif user_input.lower() == 'help':
